@@ -1,0 +1,69 @@
+# Gestion des utilisateurs via GraphQL (endpoint POST /graphql, jeton JWT requis)
+
+type Query {
+    "Liste des utilisateurs (droit USERS_READ). 'search' filtre sur username/email."
+    users(search: String): [User!]!
+    "Un utilisateur par id (droit USERS_READ)"
+    user(id: ID!): User
+    "L'utilisateur connecte"
+    me: User!
+}
+
+type Mutation {
+    "Creation d'un utilisateur (droit USERS_WRITE)"
+    createUser(input: CreateUserInput!): User!
+    "Modification d'un utilisateur (droit USERS_WRITE)"
+    updateUser(id: ID!, input: UpdateUserInput!): User!
+    "Affectation des profils (droit USERS_WRITE)"
+    assignRoles(userId: ID!, roleIds: [ID!]!): User!
+    "Activer / desactiver un compte (droit USERS_WRITE)"
+    setUserEnabled(id: ID!, enabled: Boolean!): User!
+    "Suppression (droit USERS_DELETE)"
+    deleteUser(id: ID!): Boolean!
+    "Changement de son propre mot de passe"
+    changePassword(oldPassword: String!, newPassword: String!): Boolean!
+}
+
+type User {
+    id: ID!
+    username: String!
+    email: String!
+    firstName: String
+    lastName: String
+    enabled: Boolean!
+    createdAt: String
+    roles: [Role!]!
+    permissions: [String!]!
+}
+
+type Role {
+    id: ID!
+    name: String!
+    description: String
+    permissions: [Permission!]!
+}
+
+type Permission {
+    id: ID!
+    name: String!
+    description: String
+}
+
+input CreateUserInput {
+    username: String!
+    email: String!
+    password: String!
+    firstName: String
+    lastName: String
+    enabled: Boolean
+    roleIds: [ID!]
+}
+
+input UpdateUserInput {
+    email: String
+    password: String
+    firstName: String
+    lastName: String
+    enabled: Boolean
+    roleIds: [ID!]
+}
